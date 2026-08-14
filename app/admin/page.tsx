@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Building2, ExternalLink, House, LogOut } from "lucide-react";
+import { Building2, ExternalLink, House, LogOut} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminPage() {

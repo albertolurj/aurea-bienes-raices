@@ -10,6 +10,7 @@ import {
   MapPin,
   Plus,
   Star,
+  Pencil,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -335,7 +336,15 @@ export default async function AdminPropertiesPage() {
                         Ver publicación
                         <Eye className="h-3.5 w-3.5" />
                       </Link>
+                      
                     )}
+                    <Link
+                    href={`/admin/propiedades/${property.id}/editar`}
+                    className="mt-2 flex w-fit items-center gap-1 text-xs text-[#0d1c32] transition hover:text-[#b9914e]"
+                    >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Editar propiedad
+                    </Link>
                   </div>
 
                   <div>
