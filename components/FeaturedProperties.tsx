@@ -121,7 +121,7 @@ export default async function FeaturedProperties() {
           </div>
 
           <a
-            href="#propiedades"
+            href="/propiedades"
             className="group flex w-fit items-center gap-3 border-b border-[#16233b] pb-2 text-sm font-medium"
           >
             Explorar todo el catálogo
@@ -178,7 +178,7 @@ export default async function FeaturedProperties() {
                     </div>
 
                     <a
-                      href="#contacto"
+                      href={`/propiedades/${property.slug}`}
                       aria-label={`Solicitar información sobre ${property.title}`}
                       className="absolute bottom-5 right-5 flex h-12 w-12 translate-y-2 items-center justify-center rounded-full bg-white text-[#16233b] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
                     >
@@ -243,7 +243,7 @@ export default async function FeaturedProperties() {
 
         <div className="mt-16 flex justify-center">
           <a
-            href="#propiedades"
+            href="/propiedades"
             className="group flex items-center gap-3 rounded-full bg-[#16233b] px-8 py-4 font-medium text-white transition hover:bg-[#ad8c51]"
           >
             Ver todas las propiedades
