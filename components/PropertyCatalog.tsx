@@ -30,6 +30,7 @@ export type CatalogProperty = {
   construction_m2: number | null;
   land_m2: number | null;
   cover_image_url: string | null;
+  status: "available" | "sold" | "rented";
 };
 
 const operationLabels = {
@@ -42,6 +43,21 @@ const propertyTypeLabels = {
   apartment: "Departamento",
   land: "Terreno",
   commercial: "Local comercial",
+};
+
+const statusConfiguration = {
+  available: {
+    label: "Disponible",
+    className: "bg-emerald-600 text-white",
+  },
+  sold: {
+    label: "Vendida",
+    className: "bg-[#b45309] text-white",
+  },
+  rented: {
+    label: "Rentada",
+    className: "bg-[#44546f] text-white",
+  },
 };
 
 type PropertyCatalogProps = {
@@ -222,7 +238,10 @@ export default function PropertyCatalog({
 
           <div className="mb-10 mt-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <SlidersHorizontal size={19} className="text-[#ad8c51]" />
+              <SlidersHorizontal
+                size={19}
+                className="text-[#ad8c51]"
+              />
 
               <p>
                 <strong>{filteredProperties.length}</strong>{" "}
@@ -279,6 +298,14 @@ export default function PropertyCatalog({
                   ? `${property.neighborhood}, ${property.city}`
                   : property.city;
 
+                const status =
+                  statusConfiguration[property.status] ??
+                  statusConfiguration.available;
+
+                const isUnavailable =
+                  property.status === "sold" ||
+                  property.status === "rented";
+
                 return (
                   <article key={property.id} className="group">
                     <div className="relative h-[350px] overflow-hidden rounded-[1.5rem] bg-[#ded9cf]">
@@ -293,7 +320,11 @@ export default function PropertyCatalog({
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
 
-                      <div className="absolute left-5 top-5 flex gap-2">
+                      {isUnavailable && (
+                        <div className="absolute inset-0 bg-[#071224]/25" />
+                      )}
+
+                      <div className="absolute left-5 top-5 flex flex-wrap gap-2">
                         <span className="rounded-full bg-white px-4 py-2 text-xs font-semibold">
                           {operationLabels[property.operation_type]}
                         </span>
@@ -303,9 +334,15 @@ export default function PropertyCatalog({
                         </span>
                       </div>
 
+                      <span
+                        className={`absolute bottom-5 left-5 rounded-full px-4 py-2 text-xs font-medium shadow-lg ${status.className}`}
+                      >
+                        {status.label}
+                      </span>
+
                       <a
                         href={`/propiedades/${property.slug}`}
-                        aria-label={`Solicitar información sobre ${property.title}`}
+                        aria-label={`Ver información sobre ${property.title}`}
                         className="absolute bottom-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#16233b] shadow-lg transition hover:bg-[#d1b477]"
                       >
                         <ArrowUpRight size={20} />
@@ -314,7 +351,10 @@ export default function PropertyCatalog({
 
                     <div className="px-1 pt-6">
                       <p className="flex items-center gap-2 text-sm text-[#777c84]">
-                        <MapPin size={15} className="text-[#ad8c51]" />
+                        <MapPin
+                          size={15}
+                          className="shrink-0 text-[#ad8c51]"
+                        />
                         {location}
                       </p>
 

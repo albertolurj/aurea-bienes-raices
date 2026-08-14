@@ -22,6 +22,7 @@ type Property = {
   construction_m2: number | null;
   land_m2: number | null;
   cover_image_url: string | null;
+  status: "available" | "sold" | "rented";
 };
 
 const operationLabels = {
@@ -34,6 +35,21 @@ const propertyTypeLabels = {
   apartment: "Departamento",
   land: "Terreno",
   commercial: "Local comercial",
+};
+
+const statusConfiguration = {
+  available: {
+    label: "Disponible",
+    className: "bg-emerald-600 text-white",
+  },
+  sold: {
+    label: "Vendida",
+    className: "bg-[#b45309] text-white",
+  },
+  rented: {
+    label: "Rentada",
+    className: "bg-[#44546f] text-white",
+  },
 };
 
 function formatPrice(property: Property) {
@@ -69,12 +85,13 @@ export default async function FeaturedProperties() {
       bathrooms,
       construction_m2,
       land_m2,
-      cover_image_url
+      cover_image_url,
+      status
     `)
     .eq("is_published", true)
     .eq("is_featured", true)
     .order("created_at", {
-      ascending: true,
+      ascending: false,
     })
     .limit(6);
 
@@ -153,6 +170,9 @@ export default async function FeaturedProperties() {
                 ? `${property.neighborhood}, ${property.city}`
                 : property.city;
 
+              const status = statusConfiguration[property.status];
+              const isUnavailable = property.status !== "available";
+
               return (
                 <article key={property.id} className="group">
                   <div className="relative h-[360px] overflow-hidden rounded-[1.5rem] bg-[#ded9cf]">
@@ -166,6 +186,9 @@ export default async function FeaturedProperties() {
                     )}
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
+                    {isUnavailable && (
+                        <div className="absolute inset-0 bg-[#071224]/25" />
+                    )}
 
                     <div className="absolute left-5 top-5 flex gap-2">
                       <span className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#16233b] shadow-sm">
@@ -176,6 +199,11 @@ export default async function FeaturedProperties() {
                         {propertyTypeLabels[property.property_type]}
                       </span>
                     </div>
+                    <span
+                    className={`absolute bottom-5 left-5 rounded-full px-4 py-2 text-xs font-medium shadow-lg ${status.className}`}
+                    >
+                    {status.label}
+                    </span>
 
                     <a
                       href={`/propiedades/${property.slug}`}

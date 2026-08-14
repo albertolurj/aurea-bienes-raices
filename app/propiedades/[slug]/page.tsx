@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import PropertyGallery, {
+  type GalleryImage,
+} from "@/components/PropertyGallery";
 
 type PropertyPageProps = {
   params: Promise<{
@@ -41,13 +44,6 @@ type Property = {
   amenities: string[];
   cover_image_url: string | null;
   status: "available" | "sold" | "rented";
-};
-
-type PropertyImage = {
-  id: string;
-  image_url: string;
-  alt_text: string | null;
-  display_order: number;
 };
 
 const operationLabels = {
@@ -153,7 +149,7 @@ export default async function PropertyPage({
       ascending: true,
     });
 
-  const gallery = (galleryData ?? []) as PropertyImage[];
+  const gallery = (galleryData ?? []) as GalleryImage[];
 
   const formattedPrice = new Intl.NumberFormat("es-MX", {
     style: "currency",
@@ -174,9 +170,28 @@ export default async function PropertyPage({
     .filter(Boolean)
     .join(", ");
 
-  const whatsappMessage = encodeURIComponent(
-    `Hola, me interesa recibir información sobre la propiedad: ${property.title}`,
-  );
+  const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+).replace(/\/$/, "");
+
+const propertyUrl = `${siteUrl}/propiedades/${property.slug}`;
+
+const whatsappNumber = (
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ""
+).replace(/\D/g, "");
+
+const whatsappMessage = encodeURIComponent(
+  [
+    "Hola, me interesa recibir información sobre esta propiedad:",
+    property.title,
+    displayedPrice,
+    propertyUrl,
+  ].join("\n"),
+);
+
+const whatsappHref = whatsappNumber
+  ? `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
+  : `https://wa.me/?text=${whatsappMessage}`;
 
   return (
     <main className="min-h-screen bg-[#f7f5f0] text-[#16233b]">
@@ -252,38 +267,14 @@ export default async function PropertyPage({
       </section>
 
       <section className="px-6 md:px-16">
-        <div className="mx-auto max-w-[1500px]">
-          <div
-            className="min-h-[500px] rounded-[2rem] bg-[#d8d3ca] bg-cover bg-center md:min-h-[680px]"
-            style={
-              property.cover_image_url
-                ? {
-                    backgroundImage: `url(${property.cover_image_url})`,
-                  }
-                : undefined
-            }
-          />
-
-          {gallery.length > 0 && (
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {gallery.map((image) => (
-                <div
-                  key={image.id}
-                  role="img"
-                  aria-label={
-                    image.alt_text ??
-                    `Fotografía de ${property.title}`
-                  }
-                  className="min-h-[260px] rounded-3xl bg-[#d8d3ca] bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url(${image.image_url})`,
-                  }}
+            <div className="mx-auto max-w-[1500px]">
+                <PropertyGallery
+                propertyTitle={property.title}
+                coverImageUrl={property.cover_image_url}
+                images={gallery}
                 />
-              ))}
             </div>
-          )}
-        </div>
-      </section>
+        </section>
 
       <section className="px-6 py-20 md:px-16 md:py-28">
         <div className="mx-auto grid max-w-[1500px] gap-14 lg:grid-cols-[1fr_420px] lg:gap-24">
@@ -391,13 +382,15 @@ export default async function PropertyPage({
             </p>
 
             <a
-              href={`https://wa.me/?text=${whatsappMessage}`}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 flex items-center justify-center gap-3 rounded-full bg-[#25d366] px-6 py-4 font-medium text-[#10251a] transition hover:bg-[#55e683]"
             >
               <MessageCircle size={19} />
-              Contactar por WhatsApp
+              {property.status === "available"
+            ? "Contactar por WhatsApp"
+            : "Consultar propiedades similares"}
             </a>
 
             <a

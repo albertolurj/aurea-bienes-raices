@@ -30,7 +30,8 @@ export default async function PropertiesPage() {
       bathrooms,
       construction_m2,
       land_m2,
-      cover_image_url
+      cover_image_url,
+      status
     `)
     .eq("is_published", true)
     .order("created_at", {
